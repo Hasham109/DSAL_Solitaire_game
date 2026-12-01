@@ -11,10 +11,6 @@ scratch_build/
 frontend/node_modules/
 frontend/dist/
 
-# Generated WebAssembly artifacts (rebuilt via emcmake cmake)
-frontend/public/wasm/*.js
-frontend/public/wasm/*.wasm
-
 # Editor / OS clutter
 .DS_Store
 Thumbs.db
