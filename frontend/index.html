@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klondike Solitaire — CSC200 DSA Project</title>
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="stylesheet" href="./src/styles/cards.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header / HUD -->
+    <header class="game-header" role="banner">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">♠</div>
+        <div class="brand-text">
+          <h1>Klondike Solitaire</h1>
+          <span class="brand-subtitle">C++17 &amp; WebAssembly Engine</span>
+        </div>
+      </div>
+
+      <div class="hud-stats" aria-label="Game statistics">
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span id="stat-score" class="stat-value" aria-live="polite">0</span>
+        </div>
+        <div id="stat-streak-pill" class="stat-pill" hidden>
+          <span class="stat-label">Combo</span>
+          <span id="stat-streak" class="stat-value" aria-live="polite">🔥 ×2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Moves</span>
+          <span id="stat-moves" class="stat-value" aria-live="polite">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Time</span>
+          <span id="stat-timer" class="stat-value">00:00</span>
+        </div>
+      </div>
+
+      <div class="draw-mode-group" role="group" aria-label="Draw mode">
+        <button id="btn-draw-1" type="button" class="mode-btn active" aria-pressed="true">Draw 1</button>
+        <button id="btn-draw-3" type="button" class="mode-btn" aria-pressed="false">Draw 3</button>
+      </div>
+    </header>
+
+    <!-- Main Felt Table -->
+    <main class="table-surface" role="main" aria-label="Solitaire game board">
+      <div id="loading-banner" class="loading-banner" role="status">
+        Loading C++ WebAssembly engine…
+      </div>
+
+      <div id="board" class="board" hidden>
+        <!-- Top Row: Stock, Waste, spacer, 4 Foundations -->
+        <section class="top-row" aria-label="Stock, waste, and foundation piles">
+          <div class="stock-waste-group">
+            <div class="pile-slot">
+              <button
+                id="stock-pile"
+                type="button"
+                class="pile stock-pile"
+                data-pile-type="0"
+                data-pile-index="0"
+                aria-label="Stockpile: click to draw"
+              ></button>
+              <span id="stock-count-badge" class="stock-badge" aria-hidden="true">24</span>
+            </div>
+
+            <div
+              id="waste-pile"
+              class="pile waste-pile"
+              data-pile-type="1"
+              data-pile-index="0"
+              aria-label="Waste pile"
+            ></div>
+          </div>
+
+          <div class="foundations-group" aria-label="Foundation piles">
+            <div class="pile foundation-pile" data-pile-type="2" data-pile-index="0" tabindex="0" role="button" aria-label="Foundation pile 1"></div>
+            <div class="pile foundation-pile" data-pile-type="2" data-pile-index="1" tabindex="0" role="button" aria-label="Foundation pile 2"></div>
+            <div class="pile foundation-pile" data-pile-type="2" data-pile-index="2" tabindex="0" role="button" aria-label="Foundation pile 3"></div>
+            <div class="pile foundation-pile" data-pile-type="2" data-pile-index="3" tabindex="0" role="button" aria-label="Foundation pile 4"></div>
+          </div>
+        </section>
+
+        <!-- Bottom Row: 7 Tableau Columns -->
+        <section class="tableau-row" aria-label="Tableau columns">
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="0" aria-label="Tableau column 1"></div>
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="1" aria-label="Tableau column 2"></div>
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="2" aria-label="Tableau column 3"></div>
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="3" aria-label="Tableau column 4"></div>
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="4" aria-label="Tableau column 5"></div>
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="5" aria-label="Tableau column 6"></div>
+          <div class="pile tableau-pile" data-pile-type="3" data-pile-index="6" aria-label="Tableau column 7"></div>
+        </section>
+      </div>
+
+      <!-- Status / Illegal-move Feedback Toast -->
+      <div id="status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <!-- Bottom Action Toolbar -->
+    <footer class="action-bar" role="contentinfo" aria-label="Game controls">
+      <button id="btn-new-game" type="button" class="action-btn primary" aria-label="Start a new shuffled game">
+        <span class="btn-icon" aria-hidden="true">✦</span>
+        <span>New Game</span>
+      </button>
+      <button id="btn-restart" type="button" class="action-btn" aria-label="Restart the current deal">
+        <span class="btn-icon" aria-hidden="true">↺</span>
+        <span>Restart</span>
+      </button>
+      <button id="btn-hint" type="button" class="action-btn" aria-label="Show a hint for a legal move">
+        <span class="btn-icon" aria-hidden="true">💡</span>
+        <span>Hint</span>
+      </button>
+      <button id="btn-undo" type="button" class="action-btn" aria-label="Undo last move" disabled>
+        <span class="btn-icon" aria-hidden="true">↶</span>
+        <span>Undo</span>
+      </button>
+      <button id="btn-redo" type="button" class="action-btn" aria-label="Redo undone move" disabled>
+        <span class="btn-icon" aria-hidden="true">↷</span>
+        <span>Redo</span>
+      </button>
+      <button id="btn-autocomplete" type="button" class="action-btn accent" aria-label="Auto-complete game" title="Available once all tableau cards are face-up" disabled>
+        <span class="btn-icon" aria-hidden="true">⚡</span>
+        <span>Auto-Complete</span>
+      </button>
+      <button id="btn-sound" type="button" class="action-btn" aria-label="Toggle sound effects" aria-pressed="true">
+        <span id="sound-icon" class="btn-icon" aria-hidden="true">🔊</span>
+        <span id="sound-label">Sound</span>
+      </button>
+    </footer>
+
+    <!-- Dragging Layer -->
+    <div id="drag-layer" class="drag-layer" aria-hidden="true"></div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+      <div class="modal-card">
+        <div class="victory-crown" aria-hidden="true">🏆</div>
+        <h2 id="victory-title">Victory!</h2>
+        <p class="victory-subtitle">All 52 cards stacked on the foundations.</p>
+        <div class="victory-stats">
+          <div><span>Score</span><strong id="win-score">0</strong></div>
+          <div><span>Moves</span><strong id="win-moves">0</strong></div>
+          <div><span>Time</span><strong id="win-time">00:00</strong></div>
+        </div>
+        <div class="victory-actions">
+          <button id="btn-win-new-game" type="button" class="action-btn primary">Play Again</button>
+          <button id="btn-win-close" type="button" class="action-btn">View Board</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

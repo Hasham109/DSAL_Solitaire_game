@@ -1,0 +1,18 @@
+# ============================================================
+# CSC200 - Klondike Solitaire
+# Environment configuration
+# Target IDE: Google Antigravity
+#
+# The university project manual does not specify API keys,
+# databases, external services, or required environment variables.
+#
+# Current planned architecture:
+#   C++ game engine + Emscripten/WebAssembly
+#   HTML/CSS/JavaScript frontend
+#
+# No runtime environment variables are required by this
+# architecture as currently specified.
+#
+# Add variables here only when the implementation introduces
+# a tool/framework that explicitly reads them.
+# ============================================================
